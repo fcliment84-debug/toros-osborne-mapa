@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1a">
+  <meta name="description" content="Mapa interactivo de los Toros de Osborne en España: ubicaciones, estado de conservación, declaración BIC y notas históricas.">
+  <title>Mapa de los Toros de Osborne</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/svg+xml" href="./icons/bull.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1>Toros de Osborne</h1>
+      <button class="info-btn" id="info-btn" aria-label="Información del proyecto">i</button>
+    </div>
+    <div class="topbar-row search-row">
+      <input id="search" type="search" placeholder="Buscar municipio o región…" autocomplete="off" inputmode="search">
+    </div>
+    <div class="topbar-row chips-row" id="chips">
+      <button class="chip active" data-filter="all">Todos<span class="count" data-count="all"></span></button>
+      <button class="chip" data-filter="active">En pie<span class="count" data-count="active"></span></button>
+      <button class="chip" data-filter="former">Desaparecidos<span class="count" data-count="former"></span></button>
+      <button class="chip" data-filter="bic">BIC<span class="count" data-count="bic"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="map" role="application" aria-label="Mapa de los Toros de Osborne"></div>
+
+    <button class="list-toggle" id="list-toggle" aria-expanded="false">
+      <span class="handle"></span>
+      <span class="label"><span id="list-count">0</span> toros</span>
+    </button>
+
+    <aside class="sheet" id="sheet" aria-hidden="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <header class="sheet-header">
+        <h2>Listado</h2>
+        <button class="sheet-close" id="sheet-close" aria-label="Cerrar">&times;</button>
+      </header>
+      <div class="sheet-body">
+        <ul id="bull-list" class="bull-list" role="list"></ul>
+      </div>
+    </aside>
+
+    <section class="detail" id="detail" aria-hidden="true">
+      <header class="detail-header">
+        <button class="back" id="detail-back" aria-label="Volver">&larr;</button>
+        <h2 id="detail-title">—</h2>
+      </header>
+      <div class="detail-body" id="detail-body"></div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="info-modal">
+    <button class="modal-close" id="info-close" aria-label="Cerrar">&times;</button>
+    <h2>Sobre este mapa</h2>
+    <p>Mapa interactivo de los <strong>Toros de Osborne</strong> que quedan en pie en carreteras españolas, basado en el <a href="https://es.wikipedia.org/wiki/Anexo:Localizaci%C3%B3n_de_los_Toros_de_Osborne" target="_blank" rel="noopener">anexo de Wikipedia</a> (92 toros activos según el inventario actual) y los toros antiguos ya desaparecidos.</p>
+    <h3>Sobre las coordenadas</h3>
+    <p>Las posiciones se geocodifican al <strong>centro del municipio</strong> donde se encuentra cada toro, no a la posición GPS exacta del cerro o ladera donde está instalada la silueta. Cuando hay varios toros en un mismo término municipal se desplazan ligeramente para que sean clicables por separado.</p>
+    <h3>Bien de Interés Cultural (BIC)</h3>
+    <p>En 1997, la Junta de Andalucía declaró BIC al conjunto de los toros emplazados en su territorio (BOJA 27-mar-1997). Castilla-La Mancha cuenta con una protección equivalente. En el resto de comunidades autónomas la protección varía caso por caso.</p>
+    <h3>Origen</h3>
+    <p>La silueta fue diseñada en 1956 por <strong>Manolo Prieto</strong> como valla publicitaria de los brandys de Osborne. En 1994 una orden ministerial prohibió la publicidad en carreteras; los toros se conservaron como hito cultural sin texto comercial.</p>
+    <h3>Datos y créditos</h3>
+    <p>Mapa: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Datos: <a href="https://es.wikipedia.org/wiki/Toro_de_Osborne" target="_blank" rel="noopener">Wikipedia ES</a> · Marcador SVG: silueta original de Manolo Prieto (uso editorial).</p>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
