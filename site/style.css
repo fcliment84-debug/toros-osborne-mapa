@@ -55,7 +55,7 @@ a { color: var(--accent-2); }
   width: 24px; height: 24px;
   vertical-align: -6px;
   margin-right: 6px;
-  background: url("./icons/bull.svg") center/contain no-repeat;
+  background: url("./icons/bull.png") center/contain no-repeat;
   filter: invert(1);
 }
 .info-btn {
@@ -174,8 +174,8 @@ main {
   width: 28px;
   height: 28px;
   background: var(--bull);
-  -webkit-mask: url("./icons/bull.svg") center/contain no-repeat;
-          mask: url("./icons/bull.svg") center/contain no-repeat;
+  -webkit-mask: url("./icons/bull.png") center/contain no-repeat;
+          mask: url("./icons/bull.png") center/contain no-repeat;
   filter: drop-shadow(0 2px 3px rgba(0,0,0,.6));
 }
 .bull-marker.former {
@@ -283,8 +283,8 @@ main {
   width: 28px; height: 28px;
   flex: 0 0 28px;
   background: var(--bull);
-  -webkit-mask: url("./icons/bull.svg") center/contain no-repeat;
-          mask: url("./icons/bull.svg") center/contain no-repeat;
+  -webkit-mask: url("./icons/bull.png") center/contain no-repeat;
+          mask: url("./icons/bull.png") center/contain no-repeat;
 }
 .bull-list .icon.bic { background: var(--accent); }
 .bull-list .icon.former { background: #555; opacity: .5; }
