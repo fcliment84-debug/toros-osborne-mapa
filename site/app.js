@@ -165,7 +165,7 @@ function updateChipCounts() {
 }
 
 // --- Detalle -----------------------------------------------------------
-function openDetail(id) {
+function openDetail(id, opts = {}) {
   const b = allBulls.find(x => x.id === id);
   if (!b) return;
   activeBullId = id;
@@ -175,9 +175,24 @@ function openDetail(id) {
   detail.setAttribute("aria-hidden", "false");
   // Cerrar el sheet si está abierto en móvil para no superponer
   closeSheet();
+  // Centrar el mapa en el toro
+  const m = markersById.get(id);
+  if (m) {
+    const ll = m.getLatLng();
+    map.setView(ll, Math.max(map.getZoom(), 10), { animate: !opts.silent });
+  }
+  // Sync URL para compartir
+  if (!opts.silent && location.hash !== `#bull=${id}`) {
+    history.pushState({ bullId: id }, "", `#bull=${id}`);
+  }
+  // Wire up share/copy buttons del detalle
+  const shareBtn = document.getElementById("share-bull");
+  if (shareBtn) shareBtn.addEventListener("click", () => shareBull(b), { once: true });
+  const copyBtn = document.getElementById("copy-bull-link");
+  if (copyBtn) copyBtn.addEventListener("click", (e) => copyBullLink(b, e.currentTarget), { once: true });
 }
 
-function closeDetail() {
+function closeDetail(opts = {}) {
   const detail = document.getElementById("detail");
   detail.setAttribute("aria-hidden", "true");
   if (activeBullId) {
@@ -185,6 +200,36 @@ function closeDetail() {
     if (m) m.closePopup();
   }
   activeBullId = null;
+  if (!opts.silent && location.hash) {
+    history.pushState({}, "", location.pathname);
+  }
+}
+
+async function shareBull(b) {
+  const url = `${location.origin}${location.pathname}#bull=${b.id}`;
+  const title = `Toro de Osborne — ${b.municipio}`;
+  const text = b.notas
+    ? `${b.municipio} (${b.region}). ${b.notas}`
+    : `${b.municipio} (${b.region})${b.carretera ? " — " + b.carretera : ""}`;
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); return; } catch (e) { /* user cancel */ }
+  }
+  // Fallback: copy
+  copyBullLink(b);
+}
+
+async function copyBullLink(b, btn) {
+  const url = `${location.origin}${location.pathname}#bull=${b.id}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = "¡Enlace copiado!";
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    }
+  } catch (e) {
+    prompt("Copia el enlace:", url);
+  }
 }
 
 function renderDetail(b) {
@@ -209,6 +254,11 @@ function renderDetail(b) {
       <a href="${osm}" target="_blank" rel="noopener">Ver en OpenStreetMap</a>
       <a href="${b.wikipedia_url}" target="_blank" rel="noopener">Wikipedia: ${b.municipio}</a>
       ${b.commons_url ? `<a href="${b.commons_url}" target="_blank" rel="noopener">Fotos en Wikimedia Commons</a>` : ""}
+    </div>
+    <h3>Compartir</h3>
+    <div class="actions">
+      <button id="share-bull" type="button" class="primary">Compartir este toro</button>
+      <button id="copy-bull-link" type="button">Copiar enlace</button>
     </div>
     <p style="margin-top:18px;font-size:12px;color:var(--text-dim)">
       Las coordenadas corresponden al centro del municipio. La posición exacta de la silueta puede estar a varios kilómetros — usa Google Maps Street View para localizarla con precisión.
@@ -310,13 +360,29 @@ async function init() {
     }
   });
 
-  // Mostrar info la primera visita
-  if (!localStorage.getItem("osborne_visited")) {
+  // Deep linking: si la URL trae #bull=<id>, abre la ficha al cargar
+  const initialBullId = parseHashBullId();
+  if (initialBullId) {
+    setTimeout(() => openDetail(initialBullId, { silent: true }), 200);
+  } else if (!localStorage.getItem("osborne_visited")) {
+    // Mostrar info la primera visita (solo si no hay deep link)
     setTimeout(() => {
       if (typeof modal.showModal === "function") modal.showModal();
       localStorage.setItem("osborne_visited", "1");
     }, 600);
   }
+
+  // Reaccionar a cambios de hash (back/forward del navegador)
+  window.addEventListener("popstate", () => {
+    const id = parseHashBullId();
+    if (id) openDetail(id, { silent: true });
+    else closeDetail({ silent: true });
+  });
+}
+
+function parseHashBullId() {
+  const m = location.hash.match(/^#bull=([\w-]+)$/);
+  return m ? m[1] : null;
 }
 
 document.addEventListener("DOMContentLoaded", init);
